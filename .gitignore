@@ -1,0 +1,61 @@
+# ============================================================
+# OAM-D2NN-3DCryptography .gitignore
+# ============================================================
+
+# ---- Python 编译缓存 ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# ---- 分发/打包产物 ----
+build/
+dist/
+*.egg-info/
+*.egg
+
+# ---- 虚拟环境 ----
+.venv/
+venv/
+env/
+tradingagents_env/
+
+# ---- IDE / 编辑器 ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---- 操作系统 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- 训练日志与中间结果 (大文件, 不入库) ----
+*_train_log.txt
+*.log
+
+# ---- 结果图片 (保留最新 v6.2, 忽略历史版本) ----
+oam_d2nn_result.png
+oam_d2nn_v2_result.png
+oam_d2nn_v3_result.png
+oam_d2nn_v4_result.png
+oam_d2nn_v5_result.png
+oam_d2nn_v6_result.png
+oam_d2nn_v6_1_result.png
+oam_d2nn_3d_result.png
+
+# ---- 历史单文件实验版本 (已被模块化架构取代) ----
+oam_d2nn_encryption.py
+oam_d2nn_encryption_v2.py
+oam_d2nn_encryption_v3.py
+oam_d2nn_encryption_v4.py
+oam_d2nn_encryption_v5.py
+
+# ---- 打包产物 ----
+OAM_D2NN_3D_v*.zip
+
+# ---- 临时数据 ----
+catboost_info/
+*.tmp
