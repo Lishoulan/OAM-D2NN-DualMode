@@ -1,0 +1,17 @@
+# Dual-Mode D²NN OAM Computing Suite — Python Dependencies
+# ============================================================
+# Install:  pip install -r requirements.txt
+
+# Deep learning framework (CPU or GPU build)
+torch>=2.0
+
+# Numerical computation
+numpy>=1.21
+
+# Visualization (training curves, 3×3 / 4×3 result matrices)
+matplotlib>=3.5
+
+# Image loading for custom target plaintexts (PNG/JPG)
+# (Pillow is the standard backend for matplotlib image loading;
+#  only required if you supply custom assets/custom_A.png etc.)
+Pillow>=9.0

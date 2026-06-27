@@ -1,148 +1,273 @@
-# 3D Multi-Depth OAM-D²NN Holographic Cryptography System (v6.2)
+<div align="center">
 
-# 基于三维多深度 OAM-D²NN 的多平面全息加密系统
+# Dual-Mode D²NN OAM Computing Suite
 
-> Bilingual documentation for academic presentation and repository deployment.
+### 双模式衍射神经网络 OAM 全息加密计算套件
+
+**2D Baseline × 3D Crypto Flagship · Unified Codebase for Academic Comparison**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
+[![Mode](https://img.shields.io/badge/Mode-Dual_Mode-2ECC71.svg)](#quick-start--快速上手)
+[![Layers](https://img.shields.io/badge/D²NN-5L_/_7L-9B59B6.svg)](#physical-models--物理模型)
+[![Status](https://img.shields.io/badge/Status-v6.2_Ultimate-E74C3C.svg)](#benchmarks--性能基准)
+
+**2D Baseline**: 5-layer uniform 10 mm · single-plane · 400 steps
+**3D Crypto**: 7-layer Fresnel-scaled (8.0→18.5 mm) · 3-plane defense · 1200 steps
+
+*A unified, reproducible framework for studying optical physical-key cryptography,*
+*decoy-channel camouflage, and quantization-aware diffractive deployment.*
+
+</div>
+
+---
+
+## 📌 Overview / 项目简介
+
+This repository implements a **Dual-Mode Diffractive Deep Neural Network (D²NN)** framework multiplexed with **Orbital Angular Momentum (OAM)** physical keys. It is designed as a single, reproducible codebase that supports both:
+
+- **`2D_baseline`** — the original `D2NNOAM` single-plane 5-layer system (academic baseline)
+- **`3D_crypto`** — the v6.2 flagship: 7-layer Fresnel-scaled, 3-plane physical defense with STE hard quantization, axial depth-of-focus augmentation, and magnitude-based gradient balancing
+
+本仓库实现了一套**双模式衍射深度神经网络 (D²NN)** 框架,以**轨道角动量 (OAM)** 模式作为物理密钥。同一份代码库支持两种模式:
+
+- **`2D_baseline`** — 原版 `D2NNOAM` 单平面 5 层系统(学术 baseline)
+- **`3D_crypto`** — v6.2 旗舰版:7 层菲涅尔变间距 + 三平面物理防御 + STE 硬量化 + 轴向焦深扰动 + 自适应梯度均衡
+
+> 🎯 **Goal / 目标**: Enabling rigorous, side-by-side comparison between the 2D baseline and the 3D flagship — quantifying the gain from multi-depth physical camouflage, multi-task gradient balancing, and quantization-aware training.
 >
-> 适用于学术汇报与仓库部署的中英双语自述文件。
+> 在同一代码库中严谨对比 2D baseline 与 3D 旗舰版,量化多深度物理伪装、多任务梯度均衡与量化感知训练带来的增益。
 
 ---
 
-## 1. Introduction / 项目简介
+## 🚀 Key Innovations / 核心创新
 
-This project implements a high-capacity, multi-dimensional holographic cryptography system based on a **7-layer Diffractive Deep Neural Network (D²NN)** multiplexed with **Orbital Angular Momentum (OAM)** modes.
-
-Unlike conventional single-plane diffraction systems, this work utilizes the propagation distance $d$ along the optical axis as a new physical dimension, achieving **3D Multi-plane Holographic Camouflage**.
-
-本项目实现了一种基于 **7 层衍射深度神经网络（D²NN）** 与 **轨道角动量（OAM）** 多维复用的高容量、多平面全息加密系统。不同于传统的单平面衍射系统，本工作将沿光轴的传播距离 $d$ 作为新的物理维度，实现了**三维空间多平面全息伪装机制**。
-
----
-
-## 2. Physical & Mathematical Formulations / 物理与数学公式
-
-### 2.1 OAM Key Input / OAM 物理密钥
-
-The input plane generates Laguerre-Gaussian-like OAM vortex beams carrying topological charge $l$:
-
-$$E_{in}(r, \theta; l) = A(r) \exp(i l \theta), \quad A(r) = \exp(-r^2/w_0^2)$$
-
-Where $l \in \mathbb{Z}$ represents the physical key, and $w_0$ is the beam waist.
-
-输入面生成携带拓扑荷 $l$ 的 OAM 涡旋光束作为物理密钥：
-
-$$E_{in}(r, \theta; l) = A(r) \exp(i l \theta), \quad A(r) = \exp(-r^2/w_0^2)$$
-
-其中 $l \in \mathbb{Z}$ 代表物理密钥，$w_0$ 为高斯束腰。
-
-### 2.2 Angular Spectrum Method (ASM) with Variable Spacing / 变间距角谱传播
-
-To maximize diffraction diversity under multi-depth constraints, a non-linear Fresnel-scaled layer spacing is adopted:
-
-$$d_n = d_{base} \cdot \alpha^n$$
-
-The free-space propagation over distance $d_n$ is computed in the spatial frequency domain:
-
-$$E(x, y, d_n) = \mathcal{F}^{-1} \left\{ \mathcal{F}\{E(x, y, 0)\} \cdot H(f_x, f_y; d_n) \right\}$$
-
-$$H(f_x, f_y; d_n) = \exp \left( i k d_n \sqrt{1 - \lambda^2(f_x^2 + f_y^2)} \right)$$
-
-为最大化多深度约束下的衍射多样性，系统采用非线性菲涅尔变层距排列：
-
-$$d_n = d_{base} \cdot \alpha^n$$
-
-自由空间传播通过角谱传递函数 $H(f_x, f_y; d_n)$ 在频域解算：
-
-$$E(x, y, d_n) = \mathcal{F}^{-1} \left\{ \mathcal{F}\{E(x, y, 0)\} \cdot H(f_x, f_y; d_n) \right\}$$
-
-$$H(f_x, f_y; d_n) = \exp \left( i k d_n \sqrt{1 - \lambda^2(f_x^2 + f_y^2)} \right)$$
+| # | Innovation / 创新 | 2D Baseline | 3D Crypto v6.2 |
+|---|---|:---:|:---:|
+| 1 | **Multi-plane physical camouflage / 多平面物理伪装** | ✗ | ✓ (3 planes: d1/d2/d3) |
+| 2 | **Decoy channel / 诱饵信道** (l=-3 → fake plaintext B) | ✗ | ✓ |
+| 3 | **Fresnel-scaled non-uniform layer spacing / 菲涅尔变间距** | ✗ uniform 10 mm | ✓ d_n = 8·1.15^n mm |
+| 4 | **STE hard quantization / 直通估计器硬量化** (8-level, 3-bit) | soft only | ✓ STE + hard replace |
+| 5 | **Axial depth-of-focus augmentation / 轴向焦深扰动** (±0.5 mm) | ✗ | ✓ |
+| 6 | **Magnitude-based gradient balancer / 绝对值梯度均衡** | ✗ | ✓ (ratio_max=1.5) |
+| 7 | **Sub-pixel STN alignment jitter / STN 亚像素抖动** (±2 px) | ✓ | ✓ |
+| 8 | **Spatial orthogonality / 空间正交化** | ✗ | ✓ |
 
 ---
 
-## 3. Core Features & Scientific Contributions / 核心亮点与科学贡献
+## 🧠 Physical Models / 物理模型
 
-1. **Three-Layer 3D Physical Defense / 三层三维物理防御**
-   - **Authorized Key ($l=3$)**: Reconstructs plaintext "KEY" at Plane 1 ($d_1=10\text{ mm}$), and defocuses into speckles at Plane 2 & 3.
-   - **Decoy Key ($l=-3$)**: Reconstructs decoy plaintext "FAKE" at Plane 2 ($d_2=20\text{ mm}$), and defocuses elsewhere.
-   - **Unauthorized Key ($l=7$)**: Yields fully developed speckle noise with standard Rayleigh statistics ($C \approx 1$) across all planes.
-   - **授权密钥 ($l=3$)**：在平面 1 ($d_1=10\text{ mm}$) 重建真明文 "KEY"，在平面 2、3 发散为散斑。
-   - **诱饵密钥 ($l=-3$)**：在平面 2 ($d_2=20\text{ mm}$) 重建诱饵明文 "FAKE"，其余平面发散。
-   - **未授权密钥 ($l=7$)**：所有平面均呈现标准瑞利统计 ($C \approx 1$) 的完全发展散斑噪声。
+### OAM Key Input / OAM 物理密钥
 
-2. **Straight-Through Estimator (STE) Hard Quantization / 直通估计器硬量化**
-   Introduces an STE quantization operator during the final 100 training steps. Phase values are 100% discrete (8-level, 3-bit) in forward propagation while gradients are copied in backward, achieving **zero performance-degradation** during physical deployment.
-   在训练最后 100 步引入 STE 量化算子，前向相位 100% 离散化（8 阶 / 3-bit），反向梯度直通，实现物理部署时的**零性能降级**。
+Laguerre-Gaussian-like vortex beam carrying topological charge $l$:
 
-3. **Magnitude-based Gradient Balancer / 绝对值自适应梯度均衡**
-   A simplified GradNorm-style balancing algorithm that dynamically rescales task weights ($w_k, w_d$) based on the running EMA of loss magnitudes, resolving the multi-task gradient conflict.
-   简化版 GradNorm 风格均衡算法，基于损失绝对值的 EMA 动态调整任务权重 ($w_k, w_d$)，缓解多任务梯度冲突。
+$$E_{in}(r, \theta; l) = \exp(-r^2/w_0^2) \cdot \exp(i\, l\, \theta)$$
 
-4. **Alignment & Axial Jitter Tolerance Training / 空间对准与焦深容差训练**
-   Injects sub-pixel lateral shifts and axial propagation distance fluctuations during training, broadening the depth of focus and enhancing system alignment robustness.
-   训练时注入亚像素横向平移与轴向传播距离扰动，拓宽物理焦深，增强系统对准鲁棒性。
+where $l \in \mathbb{Z}$ is the physical key and $w_0 = N \cdot dx / 4$.
+
+### Angular Spectrum Method (ASM) / 角谱传播
+
+Free-space propagation over distance $d_n$ in the spatial-frequency domain:
+
+$$E(x,y,d_n) = \mathcal{F}^{-1}\!\left\{\mathcal{F}\{E(x,y,0)\}\cdot H(f_x,f_y;d_n)\right\}$$
+
+$$H(f_x,f_y;d_n) = \exp\!\left(i\, k\, d_n\, \sqrt{1 - \lambda^2(f_x^2+f_y^2)}\right)$$
+
+### Fresnel-scaled Layer Spacing / 菲涅尔变间距 (3D only)
+
+To maximize diffraction diversity under multi-depth constraints:
+
+$$d_n = d_{base}\cdot \alpha^n, \quad d_{base}=8\text{ mm},\ \alpha=1.15$$
+
+yielding 7-layer spacings `[8.00, 9.20, 10.58, 12.17, 13.99, 16.09, 18.50]` mm.
+
+### Three-Layer 3D Physical Defense / 三层三维物理防御 (3D only)
+
+| Key / 密钥 | Plane 1 (d1=10 mm) | Plane 2 (d2=20 mm) | Plane 3 (d3=30 mm) |
+|---|:---:|:---:|:---:|
+| **Authorized l=+3** | 🟢 Reconstructs A | ⚪ Speckle | ⚪ Speckle |
+| **Decoy l=-3** | ⚪ Speckle | 🟢 Reconstructs B | ⚪ Speckle |
+| **Unauthorized l=+7** | 🔴 Speckle (C≈1) | 🔴 Speckle (C≈1) | 🔴 Speckle (C≈1) |
+
+### STE Straight-Through Estimator / 直通估计器 (3D only)
+
+During the final 100 training steps, phases are forward-quantized to 8 discrete levels while gradients pass through identically:
+
+$$\varphi_q = \mathrm{quantize}(\varphi) + (\varphi - \mathrm{sg}(\varphi))$$
+
+achieving **zero-degradation transition** from training to physical SLM deployment.
 
 ---
 
-## 4. Quick Start / 快速上手
+## 📦 Repository Structure / 仓库结构
+
+```
+OAM-D2NN-DualMode/
+│
+├── config.py                  # 🎛️  Dual-mode global config (MODE switch)
+├── train.py                   # 🚂  Unified training pipeline (2D/3D auto-dispatch)
+├── zip_project.py             # 📦  One-click clean packaging script
+│
+├── models/                    # 🧠  Physical & network models
+│   ├── __init__.py
+│   ├── propagation.py         #     ASM propagation + STN jitter + OAM beam
+│   └── d2nn.py                #     Dual-mode D²NN (5L uniform / 7L Fresnel)
+│
+├── utils/                     # 🛠️  Scientific computing toolbox
+│   ├── __init__.py
+│   ├── losses.py              #     SSIM / TV / STE / GradientBalancer / metrics
+│   └── dataset.py             #     PNG/JPG DataLoader + text fallback
+│
+├── docs/                      # 📚  Documentation & figures
+│   ├── ARCHITECTURE.md        #     Detailed architecture writeup
+│   ├── FORMULAS.md            #     Mathematical derivations
+│   └── results/               #     Benchmark figures
+│       ├── oam_d2nn_2d_baseline_result.png
+│       └── oam_d2nn_3d_chinese_result.png
+│
+├── examples/                  # 💡  Run examples & sample outputs
+│   ├── run_2d_baseline.md
+│   └── run_3d_crypto.md
+│
+├── requirements.txt           # 📋  Python dependencies
+├── CITATION.cff               # 📝  Academic citation metadata
+├── LICENSE                    # ⚖️  MIT License
+└── README.md                  # 📖  This file
+```
+
+---
+
+## ⚡ Quick Start / 快速上手
 
 ### Requirements / 依赖环境
 
-- PyTorch >= 2.0
+```bash
+pip install -r requirements.txt
+```
+
+- Python ≥ 3.8
+- PyTorch ≥ 2.0
 - NumPy, Matplotlib
 
-### Run Training / 运行训练
-
-To train the 7-layer D²NN under Curriculum Learning and generate results:
-
-一键运行 1200 步渐进式多任务训练：
+### Run 2D Baseline / 运行 2D Baseline (400 steps, ~3 min on CPU)
 
 ```bash
+# Linux / macOS
+D2NN_MODE=2D_baseline python train.py
+
+# Windows PowerShell
+$env:D2NN_MODE = "2D_baseline"; python train.py
+```
+
+Output: `oam_d2nn_2d_baseline_result.png` (3×3 visualization matrix)
+
+### Run 3D Crypto Flagship / 运行 3D 旗舰版 (1200 steps, ~20 min on CPU)
+
+```bash
+# Default mode (3D_crypto)
 python train.py
+
+# Or explicit
+D2NN_MODE=3D_crypto python train.py
 ```
 
-After training, the evaluation indicators and the reconstructed field images will be automatically printed, and a 3×3 visualization image `oam_d2nn_v6_2_result.png` will be saved.
+Output: `oam_d2nn_3d_chinese_result.png` (4×3 visualization matrix)
 
-训练结束后将自动打印评估指标与重建场图像，并保存 3×3 可视化结果图 `oam_d2nn_v6_2_result.png`。
+### Switch Mode / 模式切换
+
+Modify `MODE` in `config.py`, or override via environment variable `D2NN_MODE`. All training hyperparameters, layer counts, output planes, and loss configurations are auto-dispatched based on the mode.
 
 ---
 
-## 5. Benchmarks / 系统性能指标
+## 📊 Benchmarks / 性能基准
 
-| Metric / 指标 | v5 (3D Base) | **v6.2 (Ultimate)** | Target / 目标 | Status / 状态 |
-|---|---|---|---|---|
-| **True Key $\rho(\text{KEY})$** | 0.292 | **0.442** | > 0.40 | ✓ Met |
-| **Decoy Key $\rho(\text{FAKE})$** | 0.165 | **0.051** | > 0.05 | ✓ Met |
-| **Crosstalk $\rho(\text{Crosstalk})$** | < 1e-4 | **< 3e-3** | < 0.05 | ✓✓ Extr. Low |
-| **Speckle Contrast $C$** | 1.098 | **1.101** | $\rightarrow 1.0$ | ✓ Standard |
-| **STE Quant. Penalty $\Delta\rho$** | — | **-0.095** | Minimal | ✓ Stable |
-| **Axial Jitter Tolerance $\Delta\rho$** | — | **-0.013** | Minimal | ✓ Highly Robust |
+### 3D Crypto v6.2 (Flagship)
 
----
+| Metric / 指标 | v5 (3D Base) | **v6.2 (Ultimate)** | Target / 目标 | Status |
+|---|---|---|---|:---:|
+| **True Key ρ(KEY)** | 0.292 | **0.442** | > 0.40 | ✅ |
+| **Decoy Key ρ(FAKE)** | 0.165 | **0.051** | > 0.05 | ✅ |
+| **Crosstalk ρ** | < 1e-4 | **< 3e-3** | < 0.05 | ✅✅ |
+| **Speckle Contrast C** | 1.098 | **1.101** | → 1.0 | ✅ |
+| **STE Quant. Penalty Δρ** | — | **-0.095** | minimal | ✅ |
+| **Axial Jitter Tolerance Δρ** | — | **-0.013** | minimal | ✅ |
 
-## 6. Repository Structure / 仓库结构
+### 2D Baseline (Reference)
 
-```
-OAM-D2NN-3DCryptography/
-│
-├── config.py                  # 全局物理与算法参数配置 (3D 多深度、STE、自适应参数)
-│
-├── models/                    # 物理与光电计算层
-│   ├── __init__.py            # 导出模块
-│   ├── propagation.py         # 核心物理: ASM 传播 (支持对准扰动)、OAM 涡旋光束生成
-│   └── d2nn.py                # 7 层可学习 D²NN 架构, 支持非线性层距、STE 离散量化前向
-│
-├── utils/                     # 科学计算工具箱
-│   ├── __init__.py            # 导出模块
-│   ├── losses.py              # SSIM、TV、自适应梯度均衡器 (GradientBalancer)
-│   └── dataset.py             # 灰度图像 DataLoader (支持自定义 PNG/JPG 及文本回退)
-│
-├── train.py                   # 主训练与验证流水线 (Curriculum 渐进式热启动训练)
-├── zip_project.py             # 一键纯净打包脚本 (学术交付用)
-├── .gitignore                 # Git 忽略文件
-└── README.md                  # 学术规范自述文件
-```
+| Metric / 指标 | Value | Note |
+|---|---|---|
+| **True Key ρ(A)** | 0.264 | Single-plane reconstruction |
+| **Wrong Key ρ(A)** | 0.007 | Strong speckle defense |
+| **Speckle Contrast C** | 1.214 | Fully-developed speckle |
+| **Quant. Δρ (hard replace)** | +0.004 | Near-zero quantization degradation |
+| **±2 px Jitter Δρ** | -0.065 | Reasonable alignment tolerance |
 
 ---
 
-## 7. Citation / 引用
+## 🔬 Curriculum Learning / 课程学习
 
-If this work contributes to your research, please cite appropriately. / 若本工作对您的研究有所帮助，请适当引用。
+### 2D Baseline (2 stages, 400 steps)
+
+```
+Stage 1 [  0, 100):  Key reconstruction (MSE + SSIM)
+Stage 2 [100, 200):  + Wrong-key speckle regularization
+Stage 3 [200, 400):  + Lateral jitter (J=1.5→2.0) + soft quantization
+```
+
+### 3D Crypto v6.2 (3 stages, 1200 steps)
+
+```
+Stage 1 [  0, 300):  Key reconstruction (d1→A) + key speckle (d2/d3)
+Stage 2 [300, 750):  + Decoy reconstruction (d2→B) + cross-decorrelation
+                     + spatial orthogonality + gradient balancing (J=1.0)
+Stage 3 [750,1200):  + Speckle regularization full + axial jitter (±0.5 mm)
+                     + soft quantization (iter 1000+) + STE hard quant (iter 1100+)
+```
+
+LR warm restart with 30-step linear warm-up at each stage transition, followed by cosine annealing.
+
+---
+
+## 🎓 Citation / 引用
+
+If this work contributes to your research, please cite:
+
+```bibtex
+@software{Lishoulan_OAM_D2NN_DualMode,
+  author       = {Lishoulan},
+  title        = {Dual-Mode D²NN OAM Computing Suite:
+                  2D Baseline and 3D Multi-Depth Holographic Cryptography},
+  year         = {2026},
+  version      = {v6.2},
+  url          = {https://github.com/Lishoulan/OAM-D2NN-DualMode},
+}
+```
+
+See [CITATION.cff](CITATION.cff) for machine-readable metadata.
+
+---
+
+## 📄 License / 许可证
+
+This project is licensed under the **MIT License** — see [LICENSE](LICENSE) for details.
+
+本项目采用 MIT 许可证,详见 [LICENSE](LICENSE)。
+
+---
+
+## 🙏 Acknowledgements / 致谢
+
+- The original `D2NNOAM` single-plane baseline (repo: [Lishoulan/D2NNOAM](https://github.com/Lishoulan/D2NNOAM))
+- PyTorch team for the autograd framework
+- The optical cryptography community for fruitful discussions on OAM multiplexing
+
+---
+
+<div align="center">
+
+**⭐ If you find this work useful, please consider starring the repository. ⭐**
+
+**如果本工作对您有帮助,欢迎 star 支持一下。**
+
+</div>

@@ -2,7 +2,9 @@
 """
 zip_project.py — 一键纯净打包脚本 (学术交付用)
 ==============================================
-自动将 v6.2 项目核心文件打包为纯净 zip 压缩包, 排除:
+自动将 Dual-Mode D²NN OAM Computing Suite 项目核心文件打包为纯净 zip 压缩包.
+
+排除:
     - __pycache__ / .pyc 编译缓存
     - 训练日志 (*_train_log.txt, *.log)
     - 历史版本图片与单文件实验代码
@@ -12,7 +14,7 @@ zip_project.py — 一键纯净打包脚本 (学术交付用)
     python zip_project.py
 
 输出:
-    OAM_D2NN_3D_v6_2.zip  (生成在当前目录)
+    OAM_D2NN_DualMode_v6_2.zip  (生成在当前目录)
 """
 
 import os
@@ -21,23 +23,37 @@ from pathlib import Path
 
 # ---- 项目版本 ----
 VERSION = "v6_2"
-OUTPUT_ZIP = f"OAM_D2NN_3D_{VERSION}.zip"
+OUTPUT_ZIP = f"OAM_D2NN_DualMode_{VERSION}.zip"
 
 # ---- 需要打包的核心文件 (白名单) ----
 INCLUDE_FILES = [
+    # 根目录
     "config.py",
     "train.py",
     "README.md",
+    "LICENSE",
+    "CITATION.cff",
+    "requirements.txt",
     ".gitignore",
     "zip_project.py",
+    # models/
     "models/__init__.py",
     "models/propagation.py",
     "models/d2nn.py",
+    # utils/
     "utils/__init__.py",
     "utils/losses.py",
     "utils/dataset.py",
-    # 保留最新 v6.2 结果图作为成果展示
-    "oam_d2nn_v6_2_result.png",
+    # docs/
+    "docs/ARCHITECTURE.md",
+    "docs/FORMULAS.md",
+    # examples/
+    "examples/run_2d_baseline.md",
+    "examples/run_3d_crypto.md",
+    # 结果展示图 (docs/results/)
+    "docs/results/oam_d2nn_2d_baseline_result.png",
+    "docs/results/oam_d2nn_3d_chinese_result.png",
+    "docs/results/oam_d2nn_v6_2_result.png",
 ]
 
 # ---- 需要排除的目录/文件模式 (黑名单, 双重保险) ----
@@ -84,7 +100,7 @@ def main():
                 missing.append(rel)
                 continue
             # 白名单文件直接打包 (跳过黑名单, 避免 ".git" 误匹配 ".gitignore")
-            arcname = f"OAM-D2NN-3DCryptography/{rel}"
+            arcname = f"OAM-D2NN-DualMode/{rel}"
             zf.write(fpath, arcname)
             added.append(rel)
 

@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Dual-Mode D²NN OAM Computing Suite: 2D Baseline and 3D Multi-Depth Holographic Cryptography"
+abstract: >-
+  A unified PyTorch framework for optical physical-key cryptography based on
+  Diffractive Deep Neural Networks (D²NN) multiplexed with Orbital Angular
+  Momentum (OAM). Supports two modes in a single codebase:
+  (1) 2D_baseline — 5-layer uniform 10 mm single-plane academic baseline;
+  (2) 3D_crypto — 7-layer Fresnel-scaled (8.0→18.5 mm) 3-plane flagship with
+  STE hard quantization, axial depth-of-focus augmentation, magnitude-based
+  gradient balancing, and decoy-channel camouflage.
+authors:
+  - alias: Lishoulan
+type: software
+version: "v6.2"
+date-released: "2026-06-27"
+license: MIT
+repository-code: "https://github.com/Lishoulan/OAM-D2NN-DualMode"
+keywords:
+  - Diffractive Deep Neural Network
+  - D²NN
+  - Orbital Angular Momentum
+  - OAM
+  - Holographic Cryptography
+  - Optical Computing
+  - Quantization-Aware Training
+  - PyTorch
+preferred-citation:
+  type: software
+  authors:
+    - alias: Lishoulan
+  title: "Dual-Mode D²NN OAM Computing Suite"
+  year: 2026

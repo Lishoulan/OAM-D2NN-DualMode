@@ -36,15 +36,18 @@ desktop.ini
 *_train_log.txt
 *.log
 
-# ---- 结果图片 (保留最新 v6.2, 忽略历史版本) ----
-oam_d2nn_result.png
-oam_d2nn_v2_result.png
-oam_d2nn_v3_result.png
-oam_d2nn_v4_result.png
-oam_d2nn_v5_result.png
-oam_d2nn_v6_result.png
-oam_d2nn_v6_1_result.png
-oam_d2nn_3d_result.png
+# ---- 结果图片 (仓库内只保留 docs/results/ 下的展示图, 工作目录图片不入库) ----
+/oam_d2nn_result.png
+/oam_d2nn_v2_result.png
+/oam_d2nn_v3_result.png
+/oam_d2nn_v4_result.png
+/oam_d2nn_v5_result.png
+/oam_d2nn_v6_result.png
+/oam_d2nn_v6_1_result.png
+/oam_d2nn_v6_2_result.png
+/oam_d2nn_3d_result.png
+/oam_d2nn_3d_chinese_result.png
+/oam_d2nn_2d_baseline_result.png
 
 # ---- 历史单文件实验版本 (已被模块化架构取代) ----
 oam_d2nn_encryption.py
