@@ -8,7 +8,7 @@ The input plane generates a Laguerre-Gaussian-like vortex beam carrying topologi
 
 $$E_{in}(r, \theta; l) = A(r) \cdot \exp(i\, l\, \theta)$$
 
-$$A(r) = \exp\!\left(-\frac{r^2}{w_0^2}\right), \quad w_0 = \frac{N \cdot dx}{4}$$
+$$A(r) = \exp\left(-\frac{r^2}{w_0^2}\right), \quad w_0 = \frac{N \cdot dx}{4}$$
 
 where:
 - $l \in \mathbb{Z}$ — topological charge, serves as the **physical key**
@@ -20,7 +20,7 @@ where:
 
 To break the conjugate symmetry between $l = +3$ and $l = -3$ (which would produce mirror-symmetric reconstructions), the decoy beam is multiplied by a random phase encoder:
 
-$$E_{decoy} = E_{in}(r, \theta; l=-3) \cdot \exp\!\left(i\, \varphi_{enc}(x, y)\right)$$
+$$E_{decoy} = E_{in}(r, \theta; l=-3) \cdot \exp\left(i\, \varphi_{enc}(x, y)\right)$$
 
 where $\varphi_{enc} \sim \mathcal{U}(-0.8, 0.8)$ rad is a fixed random pattern (seed=2024).
 
@@ -30,11 +30,11 @@ where $\varphi_{enc} \sim \mathcal{U}(-0.8, 0.8)$ rad is a fixed random pattern 
 
 Free-space propagation over distance $d$ is computed in the spatial-frequency domain:
 
-$$E(x, y, d) = \mathcal{F}^{-1}\!\left\{\mathcal{F}\!\left\{E(x, y, 0)\right\} \cdot H(f_x, f_y; d)\right\}$$
+$$E(x, y, d) = \mathcal{F}^{-1}\left\lbrace\mathcal{F}\left\lbrace E(x, y, 0)\right\rbrace \cdot H(f_x, f_y; d)\right\rbrace$$
 
 ### Transfer Function / 传递函数
 
-$$H(f_x, f_y; d) = \exp\!\left(i\, k\, d\, \sqrt{1 - \lambda^2(f_x^2 + f_y^2)}\right)$$
+$$H(f_x, f_y; d) = \exp\left(i\, k\, d\, \sqrt{1 - \lambda^2(f_x^2 + f_y^2)}\right)$$
 
 where:
 - $k = 2\pi / \lambda$ — wavenumber
@@ -46,7 +46,7 @@ where:
 When $\lambda^2(f_x^2 + f_y^2) > 1$, the square root becomes imaginary (evanescent region). These components are truncated to zero to ensure numerical stability:
 
 $$H(f_x, f_y; d) = \begin{cases}
-\exp\!\left(i\, k\, d\, \sqrt{1 - \lambda^2(f_x^2 + f_y^2)}\right) & \text{if } \lambda^2(f_x^2 + f_y^2) \le 1 \\
+\exp\left(i\, k\, d\, \sqrt{1 - \lambda^2(f_x^2 + f_y^2)}\right) & \text{if } \lambda^2(f_x^2 + f_y^2) \le 1 \\
 0 & \text{otherwise}
 \end{cases}$$
 
@@ -56,7 +56,7 @@ $$H(f_x, f_y; d) = \begin{cases}
 
 Each layer applies a learnable phase mask followed by ASM propagation:
 
-$$E_{n+1}(x, y) = \text{ASM}\!\left(E_n(x, y) \cdot \exp\!\left(i\, \varphi_n(x, y)\right),\ d_n\right)$$
+$$E_{n+1}(x, y) = \text{ASM}\left(E_n(x, y) \cdot \exp\left(i\, \varphi_n(x, y)\right),\ d_n\right)$$
 
 where $\varphi_n \in [-\pi, \pi]$ is the $n$-th learnable phase mask.
 
@@ -120,11 +120,11 @@ $$L_{orth} = |\rho(I_{key}^{(d_1)}, I_{dec}^{(d_2)})|$$
 
 ### 5.5 Phase Smoothness TV / 相位平滑正则
 
-$$L_{ptv} = \sum_{n=1}^{N_{layers}} \left[\text{mean}\!\left(\left|\frac{\partial \varphi_n}{\partial x}\right|\right) + \text{mean}\!\left(\left|\frac{\partial \varphi_n}{\partial y}\right|\right)\right]$$
+$$L_{ptv} = \sum_{n=1}^{N_{layers}} \left[\text{mean}\left(\left|\frac{\partial \varphi_n}{\partial x}\right|\right) + \text{mean}\left(\left|\frac{\partial \varphi_n}{\partial y}\right|\right)\right]$$
 
 ### 5.6 Soft Quantization Loss / 软量化损失
 
-$$L_{quant} = \sum_{n} \text{mean}\!\left(\sin^2\!\left(\frac{L}{2}\, \varphi_n\right)\right), \quad L = 8$$
+$$L_{quant} = \sum_{n} \text{mean}\left(\sin^2\left(\frac{L}{2}\, \varphi_n\right)\right), \quad L = 8$$
 
 This drives continuous phases toward discrete levels $\varphi \in \{0, \pi/4, \pi/2, \ldots, 7\pi/4\}$.
 
@@ -192,7 +192,7 @@ At each stage transition (step $s$), a 30-step linear warm-up is applied, follow
 $$\text{LR}(t) = \text{LR}_{low} + \frac{t - s}{30} \cdot (\text{LR}_{high} - \text{LR}_{low})$$
 
 **Cosine annealing** ($t \ge s + 30$):
-$$\text{LR}(t) = \text{LR}_{end} + \frac{1}{2}(\text{LR}_{high} - \text{LR}_{end})\left(1 + \cos\!\left(\pi \cdot \frac{t - s - 30}{T_{cosine}}\right)\right)$$
+$$\text{LR}(t) = \text{LR}_{end} + \frac{1}{2}(\text{LR}_{high} - \text{LR}_{end})\left(1 + \cos\left(\pi \cdot \frac{t - s - 30}{T_{cosine}}\right)\right)$$
 
 where $T_{cosine} = (s_{next} - s) - 30$.
 

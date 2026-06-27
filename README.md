@@ -70,9 +70,9 @@ where $l \in \mathbb{Z}$ is the physical key and $w_0 = N \cdot dx / 4$.
 
 Free-space propagation over distance $d_n$ in the spatial-frequency domain:
 
-$$E(x,y,d_n) = \mathcal{F}^{-1}\!\left\{\mathcal{F}\{E(x,y,0)\}\cdot H(f_x,f_y;d_n)\right\}$$
+$$E(x,y,d_n) = \mathcal{F}^{-1}\left\lbrace\mathcal{F}\lbrace E(x,y,0)\rbrace\cdot H(f_x,f_y;d_n)\right\rbrace$$
 
-$$H(f_x,f_y;d_n) = \exp\!\left(i\, k\, d_n\, \sqrt{1 - \lambda^2(f_x^2+f_y^2)}\right)$$
+$$H(f_x,f_y;d_n) = \exp\left(i\, k\, d_n\, \sqrt{1 - \lambda^2(f_x^2+f_y^2)}\right)$$
 
 ### Fresnel-scaled Layer Spacing / 菲涅尔变间距 (3D only)
 
