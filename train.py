@@ -162,6 +162,11 @@ def train(num_iter=T["num_iter"], alpha=T["alpha"], gamma=T["gamma"],
     grad_balance_start = T["grad_balance_start"]
     layer_spacings = PHYSICS["layer_spacings"]
 
+    # ---- v6.3 诱饵信道修复参数 ----
+    decoy_preheat_start = T.get("decoy_preheat_start", stage1)  # 预热起点 (默认=stage1, 即不预热)
+    decoy_preheat_weight = T.get("decoy_preheat_weight", 0.0)
+    decoy_speckle_weight = T.get("decoy_speckle_weight", 1.0)   # decoy 散斑约束权重 (key=1.0)
+
     # ---- 目标图像 (真明文 A + 诱饵明文 B) ----
     # 2D 模式下 B 仅用于散斑去相关约束, 不参与重建
     target_A, target_B = make_target_images(N)
@@ -225,6 +230,11 @@ def train(num_iter=T["num_iter"], alpha=T["alpha"], gamma=T["gamma"],
         print(f"  [5] 协同TV: lambda_ptv={lambda_ptv} (v6=3e-4, v6.1=1.5e-4, v6.2=2.5e-4)")
         print(f"  横向抖动: Stage2:J={JITTER['stage2_amp']}/p={JITTER['p_stage2']}, "
               f"Stage3:J渐进{JITTER['stage3a_amp']}→{JITTER['stage3b_amp']}")
+        print(f"v6.3 诱饵信道修复:")
+        print(f"  [1] 锚定衰减加速: tau={T['anchor_decay_tau']} (v6.2=200, 解锁相位片调整空间)")
+        print(f"  [2] 诱饵预热: preheat_start={decoy_preheat_start}, weight={decoy_preheat_weight}→1.0 (渐进注入)")
+        print(f"  [3] 诱饵散斑约束减量: decoy_speckle_weight={decoy_speckle_weight} (避免能量过度压制)")
+        print(f"  [4] 梯度均衡加强: ratio_max=1.8 (v6.2=1.5, 加大 decoy 补偿力度)")
     else:
         print(f"=== 2D Baseline OAM-D²NN (原版 D2NNOAM 复刻) ===")
         print(f"设备: {DEVICE} | 网格: {N}x{N} | 层数: {num_layers}")
@@ -345,8 +355,18 @@ def train(num_iter=T["num_iter"], alpha=T["alpha"], gamma=T["gamma"],
         # ============================================================
         # (2) 3D 专属: 诱饵密钥 l=-3 重建 B
         #   2D 模式完全跳过
+        #   v6.3: 诱饵预热 (decoy_preheat_start ≤ it < stage1 期间低权重注入)
         # ============================================================
-        if IS_3D and it >= stage1:
+        if IS_3D and it >= decoy_preheat_start:
+            # 预热阶段标志: decoy_preheat_start ≤ it < stage1
+            is_preheat = (it < stage1)
+            # 预热期 decoy 权重渐进增长: preheat_weight → 1.0 (stage1 时达到正常权重)
+            if is_preheat:
+                progress = (it - decoy_preheat_start) / max(1, stage1 - decoy_preheat_start)
+                decoy_w = decoy_preheat_weight + (1.0 - decoy_preheat_weight) * progress
+            else:
+                decoy_w = 1.0
+
             if is_jittered or is_axial:
                 with torch.no_grad():
                     fields_dec_clean = model.forward_clean(beam_decoy, use_ste_quant=use_ste, levels=QUANT_LEVELS)
@@ -363,9 +383,9 @@ def train(num_iter=T["num_iter"], alpha=T["alpha"], gamma=T["gamma"],
             rho_dec_b = correlation_coef(I_dec[1], target_B)
             loss_decoy = (alpha * mse_d + (1 - alpha) * ssim_d * gamma_eff
                           + 0.15 * (1.0 - rho_dec_b))
-            # d1/d3 散斑约束
-            loss_decoy = loss_decoy + speckle_plane_loss(I_dec[0], target_A, target_B, tv_weight)
-            loss_decoy = loss_decoy + speckle_plane_loss(I_dec[2], target_A, target_B, tv_weight)
+            # v6.3: d1/d3 散斑约束减量 (decoy_speckle_weight < 1.0, 避免过度压制 decoy 能量)
+            loss_decoy = loss_decoy + decoy_speckle_weight * speckle_plane_loss(I_dec[0], target_A, target_B, tv_weight)
+            loss_decoy = loss_decoy + decoy_speckle_weight * speckle_plane_loss(I_dec[2], target_A, target_B, tv_weight)
             # 一致性损失
             if is_jittered or is_axial:
                 loss_decoy = loss_decoy + lambda_consist * (
@@ -373,8 +393,11 @@ def train(num_iter=T["num_iter"], alpha=T["alpha"], gamma=T["gamma"],
                     consistency_loss(I_dec[1], I_dec_clean[1].detach()) +
                     consistency_loss(I_dec[2], I_dec_clean[2].detach())
                 )
+            # v6.3: 预热期 decoy 损失乘以渐进权重
+            if is_preheat:
+                loss_decoy = decoy_w * loss_decoy
         else:
-            # 2D 模式或 Stage1 之前: 无 decoy 损失
+            # 2D 模式或预热前: 无 decoy 损失
             I_dec = ([intensity_norm(f.abs() ** 2) for f in model.forward_clean(beam_decoy)]
                      if (IS_3D and beam_decoy is not None) else None)
             loss_decoy = torch.zeros((), device=DEVICE)
@@ -427,19 +450,21 @@ def train(num_iter=T["num_iter"], alpha=T["alpha"], gamma=T["gamma"],
         # ---- (8) EMA 动态权重 ----
         with torch.no_grad():
             ema["key"] = ema_decay * ema["key"] + (1 - ema_decay) * max(loss_key.item(), 1e-4)
-            if IS_3D and it >= stage1:
+            if IS_3D and it >= decoy_preheat_start:
                 ema["decoy"] = ema_decay * ema["decoy"] + (1 - ema_decay) * max(loss_decoy.item(), 1e-4)
             if it >= stage2:
                 ema["speckle"] = ema_decay * ema["speckle"] + (1 - ema_decay) * max(loss_speckle.item(), 1e-4)
         active_sum = ema["key"]
         n_active = 1
-        if IS_3D and it >= stage1:
+        # v6.3: 预热期 decoy 也参与 EMA (从 decoy_preheat_start 开始)
+        decoy_active = IS_3D and it >= decoy_preheat_start
+        if decoy_active:
             active_sum += ema["decoy"]; n_active += 1
         if it >= stage2:
             active_sum += ema["speckle"]; n_active += 1
         active_sum += 1e-6
         w_k = max(0.5, n_active * ema["key"] / active_sum)
-        w_d = max(0.3, n_active * ema["decoy"] / active_sum) if (IS_3D and it >= stage1) else 0.0
+        w_d = max(0.3, n_active * ema["decoy"] / active_sum) if decoy_active else 0.0
         w_s = max(0.3, n_active * ema["speckle"] / active_sum) if it >= stage2 else 0.0
 
         # ---- 3D 专属 (9): 多任务梯度均衡 ----
@@ -447,11 +472,11 @@ def train(num_iter=T["num_iter"], alpha=T["alpha"], gamma=T["gamma"],
         if IS_3D:
             gb_active = grad_balance_enabled and it >= grad_balance_start
             gb_wk, gb_wd = balancer.update(loss_key.item(),
-                                           loss_decoy.item() if it >= stage1 else 0.0,
+                                           loss_decoy.item() if decoy_active else 0.0,
                                            active=gb_active)
             if gb_active:
                 w_k = math.sqrt(w_k * gb_wk)
-                w_d = math.sqrt(w_d * gb_wd) if it >= stage1 else 0.0
+                w_d = math.sqrt(w_d * gb_wd) if decoy_active else 0.0
 
         # ---- 总损失 ----
         loss = (w_k * loss_key + w_d * loss_decoy
@@ -484,8 +509,16 @@ def train(num_iter=T["num_iter"], alpha=T["alpha"], gamma=T["gamma"],
         # ---- 进度打印 (双模式分支) ----
         if (it + 1) % 50 == 0 or it == 0 or it == stage1 or it == stage2 \
            or it == stage1 + 30 or it == stage2 + 30 or it == quant_start \
-           or it == ste_start:
-            tag = "S1" if it < stage1 else ("S2" if it < stage2 else "S3")
+           or it == ste_start or it == decoy_preheat_start:
+            # v6.3: 预热期显示 "S1+预" 标签
+            if it < decoy_preheat_start:
+                tag = "S1"
+            elif it < stage1:
+                tag = "S1+预"
+            elif it < stage2:
+                tag = "S2"
+            else:
+                tag = "S3"
             if IS_3D:
                 ste_tag = "+STE" if use_ste else ""
                 ax_tag = "+AX" if is_axial else ""

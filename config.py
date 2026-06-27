@@ -169,10 +169,15 @@ else:
         "lambda_consist": 0.5,
         "lr_init": 0.02, "lr_warmup_high": 0.005, "lr_warmup_low": 1e-5,
         "lr_end": 1e-4, "warmup_steps": 30,
-        "anchor_decay_tau": 200,
+        "anchor_decay_tau": 80,   # v6.3: 200→80, 让 decoy 有空间调整相位片
         "ema_decay": 0.95,
         "grad_balance_enabled": True,
-        "grad_balance_start": 300, "grad_balance_tau": 50, "grad_balance_ratio_max": 1.5,
+        "grad_balance_start": 300, "grad_balance_tau": 50, "grad_balance_ratio_max": 1.8,
+        # v6.3 诱饵预热 (decoy preheating)
+        "decoy_preheat_start": 250,   # Stage1 末提前 50 步注入 decoy 损失
+        "decoy_preheat_weight": 0.1,  # 预热期 decoy 权重 (低权重渐进)
+        # v6.3 decoy 散斑约束减量 (避免过度压制 decoy 能量)
+        "decoy_speckle_weight": 0.5,  # decoy 的 d1/d3 散斑约束权重 (key 仍为 1.0)
     }
 
 
